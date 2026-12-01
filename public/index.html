@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TradeStore Demo</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">T</div>
+          <div>
+            <div class="brand-title">TradeStore</div>
+          </div>
+        </div>
+        <nav class="nav" aria-label="Demo sections">
+          <button class="nav-item active" data-view="querylab" title="Query lab">
+            <span class="icon">⌘</span>
+            <span>Query Lab</span>
+          </button>
+          <button class="nav-item" data-view="trade360" title="Trade 360">
+            <span class="icon">◎</span>
+            <span>Trade 360</span>
+          </button>
+          <button class="nav-item" data-view="dashboard" title="Operational dashboard">
+            <span class="icon">▦</span>
+            <span>BI Dashboard</span>
+          </button>
+          <button class="nav-item" data-view="reports" title="Report studio">
+            <span class="icon">▤</span>
+            <span>Report Studio</span>
+          </button>
+          <button class="nav-item" data-view="workbench" title="Exception workbench">
+            <span class="icon">◇</span>
+            <span>Exception Workbench</span>
+          </button>
+          <button class="nav-item" data-view="rag" title="AI and RAG evidence">
+            <span class="icon">⌕</span>
+            <span>AI Evidence</span>
+          </button>
+          <button class="nav-item" data-view="assistant" title="Virtual assistant">
+            <span class="icon">?</span>
+            <span>Virtual Assistant</span>
+          </button>
+          <button class="nav-item" data-view="architecture" title="Architecture">
+            <span class="icon">#</span>
+            <span>Architecture</span>
+          </button>
+        </nav>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <h1>MongoDB TradeStore Demo</h1>
+            <p>BI, RAG, and controlled operations agents over consolidated trade lifecycle data.</p>
+          </div>
+          <div class="status-strip">
+            <div>
+              <span class="status-dot"></span>
+              <span id="modeLabel">Mock mode</span>
+            </div>
+          </div>
+        </header>
+
+        <section class="view active" id="querylab">
+          <div class="section-header">
+            <div>
+              <h2>Query Lab</h2>
+              <p>Simple operational queries over trade events, lifecycle audit, and schema-flexible use-case expansion.</p>
+            </div>
+            <div class="filters">
+              <button id="auditSelectedTrade" class="button secondary">Audit Selected Trade</button>
+            </div>
+          </div>
+
+          <div class="query-grid">
+            <section class="panel span-2">
+              <div class="panel-header">
+                <h3>Trade Event Query</h3>
+                <span>Indexed query pattern</span>
+              </div>
+              <div class="query-controls">
+                <input id="eventQueryText" type="search" placeholder="Search event text, payload, trade id">
+                <select id="eventSourceFilter" aria-label="Event source filter">
+                  <option value="ALL">All sources</option>
+                </select>
+                <select id="eventProcessFilter" aria-label="Event process filter">
+                  <option value="ALL">All processes</option>
+                </select>
+                <select id="eventSettlementPlatformFilter" aria-label="Settlement platform filter">
+                  <option value="ALL">All settlement platforms</option>
+                </select>
+                <select id="eventMediaInFilter" aria-label="Input channel filter">
+                  <option value="ALL">All input channels</option>
+                </select>
+                <select id="eventStatusFilter" aria-label="Event status filter">
+                  <option value="ALL">All statuses</option>
+                </select>
+                <select id="eventTypeFilter" aria-label="Event type filter">
+                  <option value="ALL">All types</option>
+                </select>
+                <input id="eventStartFilter" type="datetime-local" aria-label="Event start time">
+                <input id="eventEndFilter" type="datetime-local" aria-label="Event end time">
+                <button id="runEventQuery" class="button primary">Run Query</button>
+              </div>
+              <div class="query-example">
+                db.trade_events.find({ source, "payload.processName", status, type, tradeId, timestamp: { $gte, $lte } }).sort({ timestamp: -1 }).limit(80)
+              </div>
+              <div id="eventResults" class="event-results">
+                <div class="ai-empty">No query run yet.</div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <h3>Lifecycle Audit</h3>
+                <span id="auditTradeLabel">Selected trade</span>
+              </div>
+              <div id="auditOutput" class="audit-output">
+                Select a trade and generate an audit package.
+              </div>
+            </section>
+
+          </div>
+        </section>
+
+        <section class="view" id="dashboard">
+          <div class="section-header">
+            <div>
+              <h2>Operational BI</h2>
+              <p>Use TradeStore as the operational intelligence layer without stressing the TradeStore core.</p>
+            </div>
+            <div class="filters dashboard-filters">
+              <select id="dashboardMarket" aria-label="Dashboard market filter">
+                <option value="ALL">All markets</option>
+              </select>
+              <select id="dashboardStatus" aria-label="Dashboard status filter">
+                <option value="ALL">All statuses</option>
+              </select>
+              <input id="dashboardStart" type="datetime-local" aria-label="Dashboard start time">
+              <input id="dashboardEnd" type="datetime-local" aria-label="Dashboard end time">
+              <button id="resetDashboardFilters" class="button secondary">Reset</button>
+            </div>
+          </div>
+          <div class="kpi-grid" id="kpiGrid"></div>
+          <div class="dashboard-grid">
+            <section class="panel span-2">
+              <div class="panel-header">
+                <h3>Exception Pressure By Market</h3>
+                <span>Drives prioritization and sizing</span>
+              </div>
+              <div id="marketBars" class="bar-list"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-header">
+                <h3>Exception Mix</h3>
+                <span>Root-cause families for automation</span>
+              </div>
+              <div id="exceptionMix" class="stack-list"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-header">
+                <h3>Status Mix</h3>
+                <span>Current TradeStore state</span>
+              </div>
+              <div id="statusMix" class="stack-list"></div>
+            </section>
+            <section class="panel span-2">
+              <div class="panel-header">
+                <h3>Input Channel Load</h3>
+                <span>Trade volume and workload by channel</span>
+              </div>
+              <div id="channelLoad" class="bar-list"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-header">
+                <h3>Settlement Platform</h3>
+                <span>Operational concentration</span>
+              </div>
+              <div id="platformLoad" class="stack-list"></div>
+            </section>
+            <section class="panel span-2">
+              <div class="panel-header">
+                <h3>Lifecycle Event Trend</h3>
+                <span>Events and non-OK events by day</span>
+              </div>
+              <div id="eventTrend" class="trend-list"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-header">
+                <h3>Process Pressure</h3>
+                <span>Top non-OK audit processes</span>
+              </div>
+              <div id="processPressure" class="stack-list"></div>
+            </section>
+            <section class="panel span-2">
+              <div class="panel-header">
+                <h3>Automatic vs Manual Settlement</h3>
+                <span>Handling mode and manual outcome signals</span>
+              </div>
+              <div id="settlementHandling"></div>
+            </section>
+            <section class="panel span-3">
+              <div class="panel-header">
+                <h3>BI Aggregation Queries</h3>
+                <span>MongoDB queries behind the dashboard numbers</span>
+              </div>
+              <div class="dashboard-query-panel">
+                <details class="query-details">
+                  <summary>KPI summary</summary>
+                  <pre>db.trades.aggregate([
+  { $match: { market, status, tradeDate: { $gte, $lte } } },
+  {
+    $group: {
+      _id: null,
+      total: { $sum: 1 },
+      settled: {
+        $sum: { $cond: [{ $eq: ["$status", "SETT"] }, 1, 0] }
+      },
+      exceptionCount: {
+        $sum: { $cond: [{ $ne: ["$exceptionType", null] }, 1, 0] }
+      },
+      atRisk: {
+        $sum: { $cond: [{ $in: ["$operationalStatus", ["AT_RISK", "BREACHED"]] }, 1, 0] }
+      },
+      automationCandidates: {
+        $sum: { $cond: ["$automationCandidate", 1, 0] }
+      },
+      operatorMinutes: { $sum: "$operatorMinutes" }
+    }
+  },
+  {
+    $project: {
+      _id: 0,
+      total: 1,
+      settled: 1,
+      exceptionCount: 1,
+      atRisk: 1,
+      automationCandidates: 1,
+      settlementRate: {
+        $round: [{ $multiply: [{ $divide: ["$settled", "$total"] }, 100] }, 1]
+      },
+      operatorHours: { $round: [{ $divide: ["$operatorMinutes", 60] }, 0] }
+    }
+  }
+])</pre>
+                </details>
+                <details class="query-details">
+                  <summary>Exception pressure by market</summary>
+                  <pre>db.trades.aggregate([
+  { $match: { market, status, tradeDate: { $gte, $lte } } },
+  {
+    $group: {
+      _id: "$market",
+      trades: { $sum: 1 },
+      exceptions: {
+        $sum: { $cond: [{ $ne: ["$exceptionType", null] }, 1, 0] }
+      },
+      automationCandidates: {
+        $sum: { $cond: ["$automationCandidate", 1, 0] }
+      }
+    }
+  },
+  { $sort: { _id: 1 } }
+])</pre>
+                </details>
+                <details class="query-details">
+                  <summary>Status mix</summary>
+                  <pre>db.trades.aggregate([
+  { $match: { market, status, tradeDate: { $gte, $lte } } },
+  {
+    $group: {
+      _id: "$status",
+      count: { $sum: 1 },
+      operatorMinutes: { $sum: "$operatorMinutes" }
+    }
+  },
+  {
+    $project: {
+      _id: 0,
+      status: "$_id",
+      count: 1,
+      operatorHours: { $round: [{ $divide: ["$operatorMinutes", 60] }, 0] }
+    }
+  },
+  { $sort: { count: -1 } }
+])</pre>
+                </details>
+                <details class="query-details">
+                  <summary>Input channel load</summary>
+                  <pre>db.trades.aggregate([
+  { $match: { market, status, tradeDate: { $gte, $lte } } },
+  {
+    $group: {
+      _id: "$sourceInstruction.mediaIn",
+      trades: { $sum: 1 },
+      exceptions: {
+        $sum: { $cond: [{ $ne: ["$exceptionType", null] }, 1, 0] }
+      },
+      automationCandidates: {
+        $sum: { $cond: ["$automationCandidate", 1, 0] }
+      },
+      operatorMinutes: { $sum: "$operatorMinutes" }
+    }
+  },
+  { $sort: { trades: -1 } }
+])</pre>
+                </details>
+                <details class="query-details">
+                  <summary>Lifecycle trend</summary>
+                  <pre>db.trade_events.aggregate([
+  { $match: { tradeId: { $in: filteredTradeIds }, timestamp: { $gte, $lte } } },
+  {
+    $group: {
+      _id: { $substr: ["$timestamp", 0, 10] },
+      events: { $sum: 1 },
+      nonOkEvents: { $sum: { $cond: ["$requiresAttention", 1, 0] } }
+    }
+  },
+  { $sort: { _id: 1 } }
+])</pre>
+                </details>
+                <details class="query-details">
+                  <summary>Process pressure</summary>
+                  <pre>db.trade_events.aggregate([
+  { $match: { tradeId: { $in: filteredTradeIds }, requiresAttention: true } },
+  {
+    $group: {
+      _id: { $ifNull: ["$payload.processName", "$type"] },
+      nonOkEvents: { $sum: 1 },
+      trades: { $addToSet: "$tradeId" }
+    }
+  },
+  {
+    $project: {
+      _id: 0,
+      process: "$_id",
+      nonOkEvents: 1,
+      impactedTrades: { $size: "$trades" }
+    }
+  },
+  { $sort: { nonOkEvents: -1 } }
+])</pre>
+                </details>
+                <details class="query-details">
+                  <summary>Exception mix</summary>
+                  <pre>db.exceptions.aggregate([
+  {
+    $group: {
+      _id: {
+        code: "$exceptionType",
+        label: "$exceptionLabel"
+      },
+      count: { $sum: 1 },
+      avgAgeDays: { $avg: "$ageDays" }
+    }
+  },
+  {
+    $project: {
+      _id: 0,
+      code: "$_id.code",
+      label: "$_id.label",
+      count: 1,
+      avgAgeDays: { $round: ["$avgAgeDays", 0] }
+    }
+  },
+  { $sort: { count: -1 } }
+])</pre>
+                </details>
+                <details class="query-details">
+                  <summary>Automatic vs manual settlement</summary>
+                  <pre>db.trades.aggregate([
+  { $match: { market, status, tradeDate: { $gte, $lte } } },
+  {
+    $addFields: {
+      manualSettlement: {
+        $or: [
+          { $ne: ["$exceptionType", null] },
+          { $gt: [{ $ifNull: ["$operatorMinutes", 0] }, 15] },
+          { $in: ["$operationalStatus", ["EXCEPTION", "AT_RISK", "BREACHED"]] }
+        ]
+      }
+    }
+  },
+  {
+    $group: {
+      _id: { $cond: ["$manualSettlement", "Manual intervention", "Automatic / STP"] },
+      trades: { $sum: 1 },
+      settled: { $sum: { $cond: [{ $eq: ["$status", "SETT"] }, 1, 0] } },
+      exceptions: { $sum: { $cond: [{ $ne: ["$exceptionType", null] }, 1, 0] } },
+      operatorMinutes: { $sum: "$operatorMinutes" }
+    }
+  },
+  {
+    $project: {
+      _id: 0,
+      mode: "$_id",
+      trades: 1,
+      settled: 1,
+      exceptions: 1,
+      operatorHours: { $round: [{ $divide: ["$operatorMinutes", 60] }, 0] }
+    }
+  }
+])</pre>
+                </details>
+                <details class="query-details">
+                  <summary>Manual settlement outcome signals</summary>
+                  <pre>db.trades.aggregate([
+  { $match: { market, status, tradeDate: { $gte, $lte } } },
+  {
+    $addFields: {
+      manualSettlement: {
+        $or: [
+          { $ne: ["$exceptionType", null] },
+          { $gt: [{ $ifNull: ["$operatorMinutes", 0] }, 15] },
+          { $in: ["$operationalStatus", ["EXCEPTION", "AT_RISK", "BREACHED"]] }
+        ]
+      }
+    }
+  },
+  { $match: { manualSettlement: true } },
+  {
+    $addFields: {
+      manualOutcome: {
+        $switch: {
+          branches: [
+            { case: { $eq: ["$status", "SETT"] }, then: "Repaired / settled" },
+            {
+              case: {
+                $or: [
+                  { $in: [{ $ifNull: ["$sourceInstruction.reasonCode", ""] }, ["REJT", "FCAN", "CANC"]] },
+                  { $in: [{ $ifNull: ["$latestAuditState.reasonCodeAfter", ""] }, ["REJT", "FCAN", "CANC"]] },
+                  { $in: [{ $ifNull: ["$latestAuditState.pendingCallAndCancelAfter", ""] }, ["CRJT", "CANC"]] }
+                ]
+              },
+              then: "Cancel / reject signal"
+            },
+            {
+              case: {
+                $or: [
+                  { $eq: [{ $ifNull: ["$sourceInstruction.reasonCode", ""] }, "LACK"] },
+                  { $eq: [{ $ifNull: ["$latestAuditState.reasonCodeAfter", ""] }, "LACK"] }
+                ]
+              },
+              then: "Lack / resource issue"
+            },
+            {
+              case: {
+                $and: [
+                  { $ne: [{ $ifNull: ["$sourceInstruction.matchingResult", ""] }, ""] },
+                  { $not: [{ $in: [{ $ifNull: ["$sourceInstruction.matchingResult", ""] }, ["YESO", "NONE"]] }] }
+                ]
+              },
+              then: "Matching issue"
+            },
+            { case: { $eq: ["$status", "CAND"] }, then: "CAND current status" }
+          ],
+          default: "Other repair-required"
+        }
+      }
+    }
+  },
+  {
+    $group: {
+      _id: "$manualOutcome",
+      trades: { $sum: 1 },
+      settled: { $sum: { $cond: [{ $eq: ["$status", "SETT"] }, 1, 0] } },
+      statuses: { $addToSet: "$status" },
+      operatorMinutes: { $sum: "$operatorMinutes" }
+    }
+  },
+  { $sort: { trades: -1 } }
+])</pre>
+                </details>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="workbench">
+          <div class="section-header">
+            <div>
+              <h2>Exception Workbench</h2>
+              <p>Operators start from risk, aging, and workload rather than isolated screens.</p>
+            </div>
+            <div class="filters">
+              <input id="tradeSearch" type="search" placeholder="Trade ID only">
+              <select id="marketFilter" aria-label="Market filter">
+                <option value="ALL">All markets</option>
+              </select>
+              <button id="refreshTrades" class="button secondary">Refresh</button>
+            </div>
+          </div>
+          <div class="workbench-grid">
+            <section class="panel trade-list-panel">
+              <div class="panel-header">
+                <h3>Current Exceptions</h3>
+                <span id="tradeCount">No search run</span>
+              </div>
+              <div id="tradeList" class="trade-list">
+                <div class="ai-empty">Refresh to load current exceptions, or enter a trade ID to check for one exception.</div>
+              </div>
+            </section>
+            <section class="panel ai-panel">
+              <div class="panel-header">
+                <h3>AI Investigation</h3>
+                <span>Grounded in lifecycle data</span>
+              </div>
+              <div id="aiPanel" class="ai-empty">
+                Select a trade to run an investigation.
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="trade360">
+          <div class="section-header">
+            <div>
+              <h2>Trade 360</h2>
+              <p>One consolidated document view across TradeStore, Free/SWIFT, custody, tax, position, and OST.</p>
+            </div>
+            <div class="filters trade360-filters">
+              <input id="trade360TradeId" type="search" placeholder="Trade ID, e.g. DEMO-000001" aria-label="Trade ID">
+              <button id="loadTrade360Trade" class="button secondary">Load Trade</button>
+            </div>
+          </div>
+          <div class="trade360-grid">
+            <section class="panel">
+              <div class="panel-header">
+                <h3>Composed Read Model</h3>
+                <span id="selectedTradeLabel">No trade selected</span>
+              </div>
+              <pre id="tradeDocument" class="document-view"></pre>
+            </section>
+            <section class="panel">
+              <div class="panel-header">
+                <h3>Lifecycle Timeline</h3>
+                <span>Event stream</span>
+              </div>
+              <div id="timeline" class="timeline"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="rag">
+          <div class="section-header">
+            <div>
+              <h2>AI Evidence</h2>
+              <p>MongoDB Vector Search pattern: similar cases plus runbook chunks, filtered by trade context.</p>
+            </div>
+          </div>
+          <div class="rag-grid">
+            <section class="panel">
+              <div class="panel-header">
+                <h3>Similar Resolved Cases</h3>
+                <span>Vector Search target</span>
+              </div>
+              <div id="similarCases" class="evidence-list"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-header">
+                <h3>Retrieved Procedures</h3>
+                <span>RAG context</span>
+              </div>
+              <div id="knowledgeChunks" class="evidence-list"></div>
+            </section>
+            <section class="panel span-2">
+              <div class="panel-header">
+                <h3>Agent Guardrails</h3>
+                <span>Banking-safe action model</span>
+              </div>
+              <div id="guardrails" class="guardrail-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="assistant">
+          <div class="section-header">
+            <div>
+              <h2>Virtual Assistant</h2>
+              <p>Conversational operations assistant grounded in MongoDB trade, event, and knowledge collections.</p>
+            </div>
+          </div>
+          <div class="assistant-grid">
+            <section class="panel span-2">
+              <div class="panel-header">
+                <h3>Ask TradeStore</h3>
+                <span>Read-only grounded answers</span>
+              </div>
+              <div class="assistant-prompts">
+                <button class="button secondary assistant-prompt" data-question="What happened to DEMO-000001?">Trade status</button>
+                <button class="button secondary assistant-prompt" data-question="What are the non-OK events for DEMO-000001?">Non-OK events</button>
+                <button class="button secondary assistant-prompt" data-question="Who owns this position?">Who owns this position?</button>
+                <button class="button secondary assistant-prompt" data-question="Show current exceptions">Current exceptions</button>
+                <button class="button secondary assistant-prompt" data-question="Show SWIFT rejection exceptions">SWIFT rejects</button>
+                <button class="button secondary assistant-prompt" data-question="Which cases are agent automation candidates?">Agent candidates</button>
+                <button class="button secondary assistant-prompt" data-question="Which processes are creating the most non-OK events?">Process pressure</button>
+              </div>
+              <div id="assistantMessages" class="assistant-messages">
+                <div class="assistant-message assistant">
+                  Ask about a trade ID such as DEMO-000001, current exceptions, ownership, non-OK lifecycle events, or automation candidates.
+                </div>
+              </div>
+              <div class="assistant-input">
+                <input id="assistantQuestion" type="search" placeholder="Ask using TradeStore reference, e.g. DEMO-000001">
+                <button id="askAssistant" class="button primary">Ask</button>
+              </div>
+            </section>
+            <section class="panel">
+              <div class="panel-header">
+                <h3>Grounding</h3>
+                <span>MongoDB evidence</span>
+              </div>
+              <div class="assistant-grounding assistant-how">
+                <strong>How it works</strong>
+                <p>The server first detects intent and TradeStore trade IDs, runs read-only MongoDB queries against TradeStore collections, then sends only the retrieved evidence to the LLM for a concise grounded answer.</p>
+                <div class="pill-row">
+                  <span class="pill">MongoDB read</span>
+                  <span class="pill">Evidence scoped</span>
+                  <span class="pill">LLM</span>
+                </div>
+              </div>
+              <div id="assistantEvidence" class="assistant-evidence">
+                No question asked yet.
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="reports">
+          <div class="section-header">
+            <div>
+              <h2>Report Studio</h2>
+            </div>
+            <div class="filters report-filters">
+              <select id="reportScope" aria-label="Report scope">
+                <option value="exceptions">Settlement exception audit packet</option>
+                <option value="tax">Tax evidence extraction packet</option>
+              </select>
+              <select id="reportMarket" aria-label="Report market">
+                <option value="ALL">All markets</option>
+              </select>
+              <select id="reportStatus" aria-label="Report status">
+                <option value="ALL">All statuses</option>
+                <option value="CAND">CAND</option>
+                <option value="SETT">SETT</option>
+              </select>
+              <input id="reportStart" type="datetime-local" aria-label="Report start time">
+              <input id="reportEnd" type="datetime-local" aria-label="Report end time">
+              <button id="generateReport" class="button primary">Generate Packet</button>
+              <button id="downloadReport" class="button secondary" disabled>Download Report</button>
+            </div>
+          </div>
+          <section class="panel">
+            <div class="panel-header">
+              <h3>Generated Packet</h3>
+              <span>Demo output</span>
+            </div>
+            <div id="reportOutput" class="report-output">
+              No report generated yet.
+            </div>
+          </section>
+        </section>
+
+        <section class="view" id="architecture">
+          <div class="section-header">
+            <div>
+              <h2>Architecture</h2>
+              <p>Runtime stack for the TradeStore demo.</p>
+            </div>
+          </div>
+
+          <section class="panel architecture-panel">
+            <div class="arch-map" aria-label="Connected architecture diagram">
+              <svg class="arch-lines" viewBox="0 0 1200 680" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <marker id="arrowhead" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+                    <path d="M0,0 L10,4 L0,8 Z"></path>
+                  </marker>
+                </defs>
+                <path d="M256 153 C340 155, 405 220, 490 278"></path>
+                <path d="M710 278 C790 230, 850 158, 944 153"></path>
+                <path d="M710 318 C800 340, 850 405, 944 413"></path>
+                <path d="M600 356 L600 512"></path>
+                <path d="M710 318 C820 365, 875 540, 944 575"></path>
+                <path d="M1054 216 L1054 350"></path>
+                <path d="M256 413 C430 455, 760 455, 944 413"></path>
+                <path d="M1054 512 C1110 420, 1110 300, 1054 216"></path>
+              </svg>
+
+              <div class="arch-node node-ui">
+                <span>Browser Demo UI</span>
+                <strong>Query Lab · BI · Trade 360 · AI · Reports</strong>
+                <p>Workshop cockpit running at localhost.</p>
+              </div>
+
+              <div class="arch-node node-api">
+                <span>Node.js API</span>
+                <strong>Express-free demo server</strong>
+                <p>Routes UI actions to governed read, RAG, LLM, report, and approval flows.</p>
+              </div>
+
+              <div class="arch-node node-atlas">
+                <span>MongoDB Atlas</span>
+                <strong>TradeStore</strong>
+                <p><code>trades</code>, <code>trade_events</code>, <code>resolved_cases</code>, <code>knowledge_chunks</code>, <code>agent_actions</code></p>
+              </div>
+
+              <div class="arch-node node-vector">
+                <span>Atlas Vector Search</span>
+                <strong>Semantic retrieval</strong>
+                <p>Similar resolved cases and procedure chunks stay queryable with operational data.</p>
+              </div>
+
+              <div class="arch-node node-voyage">
+                <span>VoyageAI</span>
+                <strong>Embeddings</strong>
+                <p>Embeds runbooks and resolved cases for vector search.</p>
+              </div>
+
+              <div class="arch-node node-llm">
+                <span>LLM</span>
+                <strong>Grounded Generation</strong>
+                <p>LLM answers, investigation narratives, and agent draft messages.</p>
+              </div>
+
+              <div class="arch-node node-agent">
+                <span>Controlled Writes</span>
+                <strong>Operator approval gate</strong>
+                <p>Only approved agent actions are written back to <code>agent_actions</code>.</p>
+              </div>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

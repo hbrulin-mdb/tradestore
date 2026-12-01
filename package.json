@@ -1,0 +1,25 @@
+{
+  "name": "tradestore-team-demo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server/index.mjs",
+    "start": "node server/index.mjs",
+    "check": "node scripts/check-syntax.mjs",
+    "seed:atlas": "node scripts/seed-atlas.mjs",
+    "seed:event-timeseries": "node scripts/seed-event-timeseries.mjs",
+    "check:integrations": "node scripts/check-integrations.mjs",
+    "generate:sample": "node scripts/generate-sample-data.mjs",
+    "seed:validate": "node scripts/seed-atlas.mjs --dry-run"
+  },
+  "dependencies": {
+    "@aws-sdk/client-bedrock-runtime": "^3.670.0",
+    "mongodb": "^6.10.0",
+    "voyageai": "^0.0.5"
+  },
+  "devDependencies": {},
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+node_modules/
+.DS_Store
+*.log
+dist/
+coverage/
+data/*
+!data/README.md
+exports/
+backups/
+*.zip
+*.bson
+*.pem
+*.key
